@@ -1,6 +1,6 @@
 {
   "id": "padtide",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "entryAssembly": "PadTide.Module.dll",
   "entryType": "PadTide.Module.PadTideModule",
   "sdkVersion": 1,
@@ -8,6 +8,14 @@
   "loadMode": "memory",
   "window": true,
   "releaseNotes": [
+    {
+      "version": "0.5.1",
+      "notes": [
+        "Turning the module off closes PadTide right away, even while it is still starting.",
+        "PadTide always closes with SwissTechKnife.",
+        "The error log no longer grows without limit."
+      ]
+    },
     {
       "version": "0.5.0",
       "notes": [

@@ -14,7 +14,7 @@ A única mensagem enviada ao controle é o pedido de `BatteryReport.CreateReques
 
 ## Módulo do SwissTechKnife
 
-`src/PadTide.Module` é um supervisor fino que roda o mesmo app como `PadTide.Hosted.exe --hosted --parent <pid> --data <pasta>`. No modo hospedado, o host é dono da bandeja, das atualizações, do início com o Windows e de encerrar o app; esses controles ficam ocultos. A página do módulo usa só chaves do SDK. O módulo e o app se falam pela janela `PadTide.Host` e pelo mutex de instância única: mudar um deles exige mudar o outro.
+`src/PadTide.Module` é um supervisor fino que roda o mesmo app como `PadTide.Hosted.exe --hosted --parent <pid> --data <pasta>`. No modo hospedado, o host é dono da bandeja, das atualizações, do início com o Windows e de encerrar o app; esses controles ficam ocultos. A página do módulo usa só chaves do SDK. O módulo e o app se falam pela janela `PadTide.Host` (abrir as configurações), pelo evento `Local\PadTide.Hosted.Exit` (sair) e pelo mutex de instância única: mudar um deles exige mudar o outro. O instalador do app avulso também fecha a cópia hospedada pela janela, porque as duas dividem o mutex; o supervisor a abre de novo.
 
 ## Versionamento
 

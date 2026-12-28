@@ -7,8 +7,11 @@ namespace PadTide.Tests
     {
         private static int _failures;
 
-        private static int Main()
+        private static int Main(string[] args)
         {
+            // The supervisor tests launch this same program as the app.
+            if (HostedOptions.TryParse(args) is HostedOptions hosted) return FakeHostedApp.Run(hosted);
+
             RequestIsTheCapturedDeviceInfoPacket();
             ParsesTheCapturedAnswer();
             ReadsTheChargingBitAndClampsTheLevel();
@@ -21,6 +24,8 @@ namespace PadTide.Tests
             KeepsTheWidgetInsideTheFrame();
             ParsesHostedArguments();
             MigratesStandaloneSettingsOnce();
+            KeepsTheLogWithinItsLimit();
+            HostedAppSupervisorTests.Run(Check);
 
             Console.WriteLine(_failures == 0 ? "OK" : _failures + " falha(s)");
             return _failures == 0 ? 0 : 1;
@@ -111,6 +116,21 @@ namespace PadTide.Tests
             var offer = UpdateManifest.Evaluate("0.1.0", Release("v0.2.0", "PadTide-Setup-0.2.0.exe", root + "v0.2.0/PadTide-Setup-0.2.0.exe", digest: "\"sha256:" + hash + "\""));
             Check(offer != null && offer.Version == "0.2.0" && offer.Sha256 == hash, "oferece versao nova com digest");
 
+            var digests = new[] { "null", "\"\"", "\"" + hash + "\"", "\"sha512:" + hash + "\"", "\"sha256:abc\"", "\"sha256:" + new string('z', 64) + "\"" };
+            foreach (var digest in digests)
+            {
+                var refused = false;
+                try
+                {
+                    UpdateManifest.Evaluate("0.1.0", Release("v0.2.0", "PadTide-Setup-0.2.0.exe", root + "x.exe", digest: digest));
+                }
+                catch (System.IO.IOException)
+                {
+                    refused = true;
+                }
+                Check(refused, "recusa instalador sem digest valido: " + digest);
+            }
+
             Check(UpdateManifest.Evaluate("0.2.0", Release("v0.2.0", "PadTide-Setup-0.2.0.exe", root + "x.exe")) == null, "versao igual nao e oferecida");
             Check(UpdateManifest.Evaluate("0.10.0", Release("v0.9.0", "PadTide-Setup-0.9.0.exe", root + "x.exe")) == null, "compara por numero, nao por texto");
             Check(UpdateManifest.Evaluate("0.1.0", Release("v0.2.0", "PadTide-Setup-0.2.0.exe", root + "x.exe", prerelease: true)) == null, "ignora pre-release");
@@ -172,6 +192,27 @@ namespace PadTide.Tests
                 System.IO.File.WriteAllText(hosted, "size=70");
                 Check(!HostedOptions.MigrateSettings(standalone, hosted) && System.IO.File.ReadAllText(hosted) == "size=70", "nao sobrescreve depois");
                 Check(System.IO.File.ReadAllText(standalone) == "size=43", "preserva o arquivo original");
+            }
+            finally
+            {
+                System.IO.Directory.Delete(folder, true);
+            }
+        }
+
+        private static void KeepsTheLogWithinItsLimit()
+        {
+            var folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "padtide-test-" + Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(folder);
+            try
+            {
+                var log = System.IO.Path.Combine(folder, "settings.log");
+                var line = new string('x', 100 * 1024);
+                for (var i = 0; i < 12; i++) CappedLog.Append(log, line);
+                var files = new System.IO.DirectoryInfo(folder).GetFiles();
+                Check(files.Length == 2, "guarda o log atual e o anterior");
+                foreach (var file in files) Check(file.Length <= CappedLog.MaxBytes + line.Length, "log dentro do limite");
+                CappedLog.Append(log, "fim");
+                Check(System.IO.File.ReadAllText(log).EndsWith("fim"), "o log atual recebe o texto novo");
             }
             finally
             {

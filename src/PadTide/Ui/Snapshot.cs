@@ -46,7 +46,7 @@ namespace PadTide.Ui
             menu.Close();
 
             using var updater = new Shell.Updater();
-            var notice = new UpdateNoticeWindow(new UpdateOffer("0.2.0", "", null), updater, () => { });
+            var notice = new UpdateNoticeWindow(new UpdateOffer("0.2.0", "", ""), updater, () => { });
             notice.Show();
             notice.UpdateLayout();
             var noticeBitmap = new RenderTargetBitmap((int)notice.ActualWidth, (int)notice.ActualHeight, 96, 96, PixelFormats.Pbgra32);

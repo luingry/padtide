@@ -16,7 +16,7 @@ namespace PadTide.Core
 
     public sealed class UpdateOffer
     {
-        public UpdateOffer(string version, string downloadUrl, string? sha256)
+        public UpdateOffer(string version, string downloadUrl, string sha256)
         {
             Version = version;
             DownloadUrl = downloadUrl;
@@ -25,7 +25,7 @@ namespace PadTide.Core
 
         public string Version { get; }
         public string DownloadUrl { get; }
-        public string? Sha256 { get; }
+        public string Sha256 { get; }
     }
 
     public static class UpdatePolicy
@@ -45,6 +45,10 @@ namespace PadTide.Core
         private const string DownloadRoot = "https://github.com/luingry/padtide/releases/download/";
         private const string DigestPrefix = "sha256:";
 
+        /// <summary>
+        /// Null when there is nothing newer to install. Throws <see cref="IOException"/> when there is, but GitHub reports
+        /// no valid SHA-256 for its installer: an update that cannot be verified is a failed check, never an offer.
+        /// </summary>
         public static UpdateOffer? Evaluate(string currentVersion, string releaseJson)
         {
             ReleaseDto? release;
@@ -62,7 +66,8 @@ namespace PadTide.Core
                 if (!string.Equals(asset.Name, expectedName, StringComparison.OrdinalIgnoreCase)) continue;
                 // An installer is only ever taken from this project's own release downloads.
                 if (asset.Url == null || !asset.Url.StartsWith(DownloadRoot, StringComparison.Ordinal)) return null;
-                return new UpdateOffer(version, asset.Url, ParseDigest(asset.Digest));
+                var sha256 = ParseDigest(asset.Digest) ?? throw new IOException("The installer of version " + version + " has no valid digest.");
+                return new UpdateOffer(version, asset.Url, sha256);
             }
             return null;
         }
@@ -88,7 +93,12 @@ namespace PadTide.Core
         {
             if (digest == null || !digest.StartsWith(DigestPrefix, StringComparison.OrdinalIgnoreCase)) return null;
             var hash = digest.Substring(DigestPrefix.Length);
-            return hash.Length == 64 ? hash : null;
+            if (hash.Length != 64) return null;
+            foreach (var character in hash)
+            {
+                if (!Uri.IsHexDigit(character)) return null;
+            }
+            return hash;
         }
 
         [DataContract]
