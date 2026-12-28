@@ -28,10 +28,9 @@ namespace PadTide.Module
     internal sealed class HostedAppSupervisor : IDisposable
     {
         // These must match PadTide's App and HostedOptions.
-        private const string MutexName = @"Local\PadTide.SingleInstance";
+        private const string InstanceName = "PadTide";
         private const string HostWindowTitle = "PadTide.Host";
         private const int ShowSettingsMessage = 0x8000 + 2;
-        private const int CloseMessage = 0x0010;
         private const int AlreadyRunningExitCode = 3;
 
         private const int MaxCrashesPerWindow = 3;
@@ -44,15 +43,21 @@ namespace PadTide.Module
         private readonly string _exePath;
         private readonly string _dataDirectory;
         private readonly IModuleLog _log;
+        private readonly string _mutexName;
+        private readonly string _exitEventName;
         private readonly Queue<DateTime> _crashes = new Queue<DateTime>();
         private Process? _process;
+        private ChildProcessJob? _job;
         private Timer? _retry;
         private bool _stopping;
         private bool _disposed;
         private HostedAppState _state = HostedAppState.Stopped;
 
-        public HostedAppSupervisor(string exePath, string dataDirectory, IModuleLog log)
+        /// <param name="instanceName">Only tests pass one, so they never signal a running PadTide.</param>
+        public HostedAppSupervisor(string exePath, string dataDirectory, IModuleLog log, string instanceName = InstanceName)
         {
+            _mutexName = @"Local\" + instanceName + ".SingleInstance";
+            _exitEventName = @"Local\" + instanceName + ".Hosted.Exit";
             _exePath = exePath;
             _dataDirectory = dataDirectory;
             _log = log;
@@ -109,9 +114,21 @@ namespace PadTide.Module
 
             if (process != null)
             {
+                EventWaitHandle? exit = null;
                 try
                 {
-                    PostToApp(CloseMessage);
+                    // Also reaches an app that is still starting: it finds the event already set.
+                    exit = new EventWaitHandle(false, EventResetMode.ManualReset, _exitEventName);
+                    exit.Set();
+                }
+                catch (Exception error)
+                {
+                    // The wait below still ends the app.
+                    _log.Warn("Could not ask PadTide to exit: " + error.Message);
+                }
+
+                try
+                {
                     if (!process.WaitForExit(ExitTimeoutMilliseconds))
                     {
                         _log.Warn("PadTide did not exit in time; terminating it.");
@@ -127,6 +144,10 @@ namespace PadTide.Module
                 {
                     // Already exiting.
                 }
+                finally
+                {
+                    exit?.Dispose();
+                }
             }
 
             SetState(HostedAppState.Stopped);
@@ -135,10 +156,31 @@ namespace PadTide.Module
         public void Dispose()
         {
             Stop();
-            lock (_gate) _disposed = true;
+            ChildProcessJob? job;
+            lock (_gate)
+            {
+                _disposed = true;
+                job = _job;
+                _job = null;
+            }
+            job?.Dispose();
         }
 
+        /// <summary>Launch steps run on pool and timer threads, where an escaped exception would end the host.</summary>
         private void Launch(bool show)
+        {
+            try
+            {
+                LaunchCore(show);
+            }
+            catch (Exception error)
+            {
+                _log.Error("Could not start PadTide.", error);
+                SetState(HostedAppState.Failed);
+            }
+        }
+
+        private void LaunchCore(bool show)
         {
             lock (_gate)
             {
@@ -181,6 +223,7 @@ namespace PadTide.Module
                     EnableRaisingEvents = true,
                 };
                 process.Exited += OnExited;
+                int pid;
                 lock (_gate)
                 {
                     if (_stopping || _disposed)
@@ -191,8 +234,10 @@ namespace PadTide.Module
                     }
                     process.Start();
                     _process = process;
+                    pid = process.Id;
+                    AddToJob(process);
                 }
-                _log.Info("PadTide started (pid " + process.Id + ").");
+                _log.Info("PadTide started (pid " + pid + ").");
                 SetState(HostedAppState.Running);
             }
             catch (Exception error)
@@ -202,9 +247,35 @@ namespace PadTide.Module
             }
         }
 
+        /// <summary>Called under the gate. Without the job the app still watches its parent, so a failure is only logged.</summary>
+        private void AddToJob(Process process)
+        {
+            try
+            {
+                _job ??= new ChildProcessJob();
+                _job.Add(process);
+            }
+            catch (Exception error)
+            {
+                _log.Warn("PadTide runs without a job object: " + error.Message);
+            }
+        }
+
         private void OnExited(object? sender, EventArgs e)
         {
-            var process = (Process)sender!;
+            try
+            {
+                HandleExit((Process)sender!);
+            }
+            catch (Exception error)
+            {
+                _log.Error("Could not handle the exit of PadTide.", error);
+                SetState(HostedAppState.Failed);
+            }
+        }
+
+        private void HandleExit(Process process)
+        {
             int code;
             try
             {
@@ -259,10 +330,20 @@ namespace PadTide.Module
             {
                 if (_stopping || _disposed) return;
                 _retry?.Dispose();
-                _retry = new Timer(_ =>
-                {
-                    if (!IsStandaloneRunning()) Launch(show: false);
-                }, null, OutsidePollInterval, OutsidePollInterval);
+                _retry = new Timer(_ => TryTakeOver(), null, OutsidePollInterval, OutsidePollInterval);
+            }
+        }
+
+        private void TryTakeOver()
+        {
+            try
+            {
+                if (!IsStandaloneRunning()) Launch(show: false);
+            }
+            catch (Exception error)
+            {
+                // The next poll tries again.
+                _log.Warn("Could not check for a standalone PadTide: " + error.Message);
             }
         }
 
@@ -293,11 +374,11 @@ namespace PadTide.Module
             }
         }
 
-        private static bool IsStandaloneRunning()
+        private bool IsStandaloneRunning()
         {
             try
             {
-                if (!Mutex.TryOpenExisting(MutexName, out var mutex)) return false;
+                if (!Mutex.TryOpenExisting(_mutexName, out var mutex)) return false;
                 mutex.Dispose();
                 return true;
             }

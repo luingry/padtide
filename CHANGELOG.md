@@ -2,6 +2,14 @@
 
 Todas as mudanças relevantes do PadTide ficam registradas aqui, no formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e com [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [0.5.1] - 2026-12-28
+
+### Corrigido
+
+- Uma atualização só é oferecida e instalada quando o GitHub informa a soma SHA-256 do instalador e o arquivo baixado confere com ela.
+- No SwissTechKnife, o PadTide sai na hora ao ser desligado, mesmo que ainda esteja abrindo, e nunca continua aberto depois que o SwissTechKnife fecha.
+- O registro de erros não cresce mais sem limite.
+
 ## [0.5.0] - 2026-11-06
 
 ### Adicionado

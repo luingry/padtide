@@ -30,6 +30,13 @@ Consultar este arquivo antes de investigar um problema relacionado.
 - **Solução:** preferências restauradas no arquivo real, com backup, e app reaberto por `Win32_Process.Create`, que não herda o pacote.
 - **Prevenção:** abrir e conferir o app instalado com `verify-installed.ps1`. Ler dados reais por `\\localhost\C$\Users\<usuário>\AppData\...` e a `Run` real por um processo criado via WMI. Nunca concluir algo sobre estado real a partir do shell do agente.
 
+## Desligar o módulo travava o host por 4 s (0.5.1)
+
+- **Sintoma:** desligar o módulo logo depois de ligar deixava o SwissTechKnife parado por cerca de 4 s, e o PadTide era encerrado à força.
+- **Causa:** o pedido de saída era uma mensagem para a janela `PadTide.Host`, que ainda não existia enquanto o app abria.
+- **Solução:** evento nomeado `Local\PadTide.Hosted.Exit`. O app o encontra já sinalizado, mesmo que o pedido tenha vindo antes dele.
+- **Prevenção:** pedidos entre processos não devem depender de uma janela já criada. Nos testes, usar sempre um nome de instância próprio: o nome real alcança o PadTide aberto no PC.
+
 ## Barras e botões com formato de lente
 
 - **Sintoma:** os trilhos dos sliders saíam com as pontas afinadas, como uma lente.

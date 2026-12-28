@@ -18,6 +18,9 @@ namespace PadTide.Core
         /// <summary>Exit code when another PadTide already owns the single-instance mutex.</summary>
         public const int AlreadyRunningExitCode = 3;
 
+        /// <summary>Set by the module to ask the hosted process to save and exit.</summary>
+        public const string ExitEventName = @"Local\PadTide.Hosted.Exit";
+
         private HostedOptions(int parentId, string dataDirectory, bool showSettings)
         {
             ParentId = parentId;

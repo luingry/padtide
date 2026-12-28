@@ -28,6 +28,8 @@ namespace PadTide
         private string _settingsPath = StandaloneSettingsPath;
         private HostedOptions? _hosted;
         private Process? _parent;
+        private EventWaitHandle? _exitEvent;
+        private RegisteredWaitHandle? _exitRegistration;
         private Mutex? _instance;
         private HwndSource? _host;
         private IntPtr _deviceNotification;
@@ -105,7 +107,11 @@ namespace PadTide
             Settings = AppSettings.Load(_settingsPath);
             _openSettingsIfOff = _hosted == null && !e.Args.Contains(StartupRegistration.StartupArgument);
             CreateHost();
-            if (_hosted != null) ExitWithParent(_hosted.ParentId);
+            if (_hosted != null)
+            {
+                ExitWhenAsked();
+                ExitWithParent(_hosted.ParentId);
+            }
             ShowIdleTray();
 
             _widget = new WidgetWindow();
@@ -133,6 +139,8 @@ namespace PadTide
         protected override void OnExit(ExitEventArgs e)
         {
             _parent?.Dispose();
+            _exitRegistration?.Unregister(null);
+            _exitEvent?.Dispose();
             _updateTimer?.Stop();
             _updater.Dispose();
             _monitor?.Dispose();
@@ -311,6 +319,14 @@ namespace PadTide
         /// <summary>Lets snapshots render the hosted screens without running hosted.</summary>
         internal void PreviewHostedLook(bool hosted) => IsHosted = hosted;
 
+        /// <summary>The module signals a named event, which works from the first moment, before any window exists.</summary>
+        private void ExitWhenAsked()
+        {
+            _exitEvent = new EventWaitHandle(false, EventResetMode.ManualReset, HostedOptions.ExitEventName);
+            _exitRegistration = ThreadPool.RegisterWaitForSingleObject(_exitEvent,
+                (state, timedOut) => Dispatcher.BeginInvoke(new Action(Quit)), null, Timeout.Infinite, executeOnlyOnce: true);
+        }
+
         private void ExitWithParent(int parentId)
         {
             if (parentId <= 0) return;
@@ -369,7 +385,7 @@ namespace PadTide
         {
             try
             {
-                File.AppendAllText(Path.ChangeExtension(_settingsPath, ".log"), DateTime.Now.ToString("s") + " " + exception + Environment.NewLine);
+                CappedLog.Append(Path.ChangeExtension(_settingsPath, ".log"), DateTime.Now.ToString("s") + " " + exception + Environment.NewLine);
             }
             catch (IOException)
             {

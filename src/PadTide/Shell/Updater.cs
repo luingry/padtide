@@ -54,7 +54,7 @@ namespace PadTide.Shell
                     }
                     if (received == 0 || (total.HasValue && received != total.Value)) throw new IOException("Update download ended early.");
                 }
-                if (offer.Sha256 != null && !string.Equals(HashFile(destination), offer.Sha256, StringComparison.OrdinalIgnoreCase))
+                if (!string.Equals(HashFile(destination), offer.Sha256, StringComparison.OrdinalIgnoreCase))
                 {
                     throw new IOException("Update download failed its integrity check.");
                 }

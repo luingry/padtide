@@ -4,8 +4,11 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\..\src\PadTide\Core\*.cs" Link="Core\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\PadTide.Module\HostedAppSupervisor.cs" Link="Module\HostedAppSupervisor.cs" />
+    <Compile Include="..\..\src\PadTide.Module\ChildProcessJob.cs" Link="Module\ChildProcessJob.cs" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="SwissTechKnife.Sdk" HintPath="..\..\src\PadTide.Module\lib\SwissTechKnife.Sdk.dll" />
   </ItemGroup>
 </Project>
