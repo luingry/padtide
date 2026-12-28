@@ -21,7 +21,7 @@ A única mensagem enviada ao controle é o pedido de `BatteryReport.CreateReques
 - `VERSION` é a fonte única da versão, SemVer sem `v`. Não duplicar em projetos ou no instalador.
 - Toda alteração entregue faz o bump: `MAJOR` para quebra, `MINOR` para recurso compatível, `PATCH` para correção.
 - Na mesma alteração, registrar a versão em `CHANGELOG.md` (Keep a Changelog), com notas breves e voltadas ao usuário.
-- O push em `main` que altera `VERSION` ou `CHANGELOG.md` publica `vX.Y.Z` com `PadTide-Setup-X.Y.Z.exe` e `padtide-X.Y.Z.zip`. A versão e as `releaseNotes` em inglês de `src/PadTide.Module/module.json` acompanham o `VERSION`; a sincronização do catálogo do SwissTechKnife publica o módulo sozinha. A seção do changelog precisa corresponder à versão. Versões publicadas não são sobrescritas, e o workflow mantém só as 3 mais recentes.
+- O push em `main` que altera `VERSION` ou `CHANGELOG.md` publica `vX.Y.Z` com `PadTide-Setup-X.Y.Z.exe` e `padtide-X.Y.Z.zip`. A versão e as `releaseNotes` em inglês de `src/PadTide.Module/module.json` acompanham o `VERSION`; a sincronização do catálogo do SwissTechKnife publica o módulo sozinha. A seção do changelog precisa corresponder à versão. Versões publicadas não são sobrescritas, e o workflow apaga as que passam das 3 mais recentes (regra em `docs/MODULES.md`, *Releases kept*, no repositório do SwissTechKnife).
 
 ## Validação e entrega
 
