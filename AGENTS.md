@@ -4,7 +4,7 @@
 
 PadTide é um widget de bateria para o GameSir Nova 2 Lite, em C#/WPF sobre .NET Framework 4.8, sem dependências além do que o Windows já traz. Leveza faz parte do produto: com o controle desligado nada pode fazer polling, e nenhum runtime, serviço, telemetria ou pacote residente entra sem necessidade aprovada.
 
-- Código, comentários e mensagens de commit em inglês; textos da interface, README e changelog em português do Brasil.
+- Código, comentários e mensagens de commit em inglês; textos da interface e changelog em português do Brasil. O `README.md` é em inglês e o `README.pt-BR.md` é a versão em português: atualize os dois juntos.
 - Toda a interface usa os componentes e tokens de `src/PadTide/Theme`. Sem controles nativos, cores ou medidas soltas, e sem bordas sólidas: superfícies se separam por tom.
 - Mudanças visuais: conferir com `PadTide.exe --snapshot <pasta>`.
 

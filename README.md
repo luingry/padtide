@@ -1,118 +1,122 @@
 <p align="center">
-  <img src="assets/padtide.png" width="112" height="112" alt="Ícone do PadTide" />
+  <img src="assets/padtide.png" width="112" height="112" alt="PadTide icon" />
 </p>
 
 <h1 align="center">PadTide</h1>
 
 <p align="center">
-  <strong>A bateria do seu GameSir Nova 2 Lite, sempre à vista no Windows.</strong><br />
-  Um pequeno controle na tela que enche e esvazia junto com o de verdade.
+  <strong>Your GameSir Nova 2 Lite battery, always in sight on Windows.</strong><br />
+  A small controller on your screen that fills and drains along with the real one.
 </p>
 
 <p align="center">
-  <a href="https://github.com/luingry/padtide/releases/latest"><img src="https://img.shields.io/github/v/release/luingry/padtide?style=flat-square&label=release&color=FF9B78" alt="Última versão" /></a>
-  <img src="https://img.shields.io/badge/SwissTechKnife-m%C3%B3dulo-E8743C?style=flat-square" alt="Também é um módulo do SwissTechKnife" />
+  <a href="https://github.com/luingry/padtide/releases/latest"><img src="https://img.shields.io/github/v/release/luingry/padtide?style=flat-square&label=release&color=FF9B78" alt="Latest release" /></a>
+  <img src="https://img.shields.io/badge/SwissTechKnife-module-E8743C?style=flat-square" alt="Also a SwissTechKnife module" />
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Windows 10 | 11" />
   <img src="https://img.shields.io/badge/.NET%20Framework-4.8-512BD4?style=flat-square" alt=".NET Framework 4.8" />
-  <img src="https://img.shields.io/badge/idioma-Portugu%C3%AAs-555?style=flat-square" alt="Português" />
-  <img src="https://img.shields.io/badge/licen%C3%A7a-MIT-555?style=flat-square" alt="Licença MIT" />
+  <img src="https://img.shields.io/badge/language-Portugu%C3%AAs-555?style=flat-square" alt="Interface in Portuguese" />
+  <img src="https://img.shields.io/badge/license-MIT-555?style=flat-square" alt="MIT license" />
 </p>
 
 <p align="center">
-  <a href="https://github.com/luingry/padtide/releases/latest"><b>⬇ Baixar para Windows</b></a>
+  <a href="https://github.com/luingry/padtide/releases/latest"><b>⬇ Download for Windows</b></a>
   &nbsp;·&nbsp;
-  <a href="#como-usar">Como usar</a>
+  <a href="#how-it-works">How it works</a>
   &nbsp;·&nbsp;
-  <a href="#módulo-do-swisstechknife">Módulo do SwissTechKnife</a>
+  <a href="#swisstechknife-module">SwissTechKnife module</a>
   &nbsp;·&nbsp;
-  <a href="#para-desenvolvedores">Para desenvolvedores</a>
+  <a href="#for-developers">For developers</a>
+  &nbsp;·&nbsp;
+  <a href="README.pt-BR.md">Leia em português</a>
 </p>
 
 <p align="center">
-  <img src="docs/widget.png" width="520" alt="Widget em forma de controle mostrando 65%, um raio de carregamento e, com o contorno amarelo, 9%" />
+  <img src="docs/widget.png" width="520" alt="Controller-shaped widget showing 65%, a charging bolt and, with a yellow outline, 9%" />
 </p>
 
-## Por quê
+## Why
 
-O controle sem fio não mostra no Windows quanto de bateria ainda tem. Você descobre quando ele desliga no meio da partida.
+Windows doesn't show how much battery your wireless controller has left. You find out when it dies in the middle of a match.
 
-Com o PadTide, você liga o controle e o percentual aparece em um pequeno widget na tela e na área de notificação. Desligou, o widget some e fica só o ícone. Não precisa abrir nem configurar nada.
+With PadTide, you turn the controller on and the percentage appears in a small widget on the screen and in the notification area. Turn it off and the widget goes away, leaving only the icon. There is nothing to open or set up.
 
-- **Bateria em tempo real:** o percentual é atualizado a cada 5 segundos, e o contorno do controle enche até o nível da bateria.
-- **Aviso de bateria baixa:** abaixo de 15%, o contorno do widget fica amarelo.
-- **Carregando:** com o controle no cabo, um raio aparece no lugar do percentual e a água se move. Pelo cabo o controle não informa o nível, então a água fica na última leitura feita sem fio.
-- **Discreto:** por padrão, o widget fica com 50% de opacidade. Você escolhe a opacidade e o tamanho, de 30 a 100 px.
-- **Leve:** um único programa pequeno. Com o controle desligado, ele fica parado até o Windows avisar que o controle voltou.
-- **Sempre atualizado:** quando sai uma versão nova, ele pergunta e se atualiza sozinho.
+- **Live battery level:** the percentage is updated every 5 seconds, and the outline of the controller fills up to the battery level.
+- **Low battery warning:** below 15%, the outline of the widget turns yellow.
+- **Charging:** with the cable plugged in, a bolt replaces the percentage and the water moves. The controller doesn't report its level over the cable, so the water stays at the last wireless reading.
+- **Discreet:** the widget starts at 50% opacity. You choose the opacity and the size, from 30 to 100 px.
+- **Light:** a single small program. With the controller off, it sits idle until Windows says the controller is back.
+- **Always up to date:** when a new version comes out, it asks and then updates itself.
 
-## Começando
+## Getting started
 
-1. Baixe o `PadTide-Setup-x.y.z.exe` na [página de versões](https://github.com/luingry/padtide/releases/latest).
-2. Abra o arquivo. A instalação leva poucos segundos e não pede senha de administrador.
-3. Ligue o controle. O widget aparece no canto inferior direito da tela.
+1. Download `PadTide-Setup-x.y.z.exe` from the [latest release](https://github.com/luingry/padtide/releases/latest).
+2. Open it. Installation takes a few seconds and needs no administrator password.
+3. Turn the controller on. The widget appears in the bottom right corner of the screen.
 
-O instalador ainda não tem assinatura digital, então o Windows pode mostrar um aviso do SmartScreen. Nesse caso, clique em **Mais informações** e depois em **Executar assim mesmo**.
+The installer has no digital signature yet, so Windows may show a SmartScreen warning: choose **More info**, then **Run anyway**.
 
-Você não precisa do GameSir Connect instalado.
+You don't need GameSir Connect installed.
 
-## Como usar
+## How it works
 
-| Você quer… | Faça assim |
+The interface is in Portuguese, so the names below are the ones you see on the screen.
+
+| You want to… | Do this |
 |---|---|
-| Mudar o widget de lugar | Arraste o widget. Ele sempre fica inteiro dentro do monitor, e você pode levá-lo para outro |
-| Abrir as configurações | Clique duas vezes no widget ou clique no ícone da área de notificação |
-| Iniciar junto com o Windows | Ative **Iniciar com o Windows** nas configurações |
-| Procurar uma versão nova | Clique em **Verificar** nas configurações |
-| Fechar o programa | Clique com o botão direito no ícone da área de notificação e escolha **Encerrar** |
+| Move the widget | Drag it. It always stays fully inside the monitor, and you can take it to another one |
+| Open the settings | Double-click the widget, or click the icon in the notification area |
+| Start it with Windows | Turn on **Iniciar com o Windows** in the settings |
+| Look for a new version | Click **Verificar** in the settings |
+| Close the program | Right-click the icon in the notification area and choose **Encerrar** |
 
 <p align="center">
-  <img src="docs/settings.png" width="360" alt="Tela de configurações do PadTide com ajustes de opacidade e tamanho. A água ao fundo sobe até o nível da bateria" />
+  <img src="docs/settings.png" width="360" alt="PadTide settings with opacity and size controls. The water in the background rises to the battery level" />
 </p>
 
-A água ao fundo das configurações sobe até o nível real da bateria.
+The water behind the settings rises to the real battery level.
 
-## Módulo do SwissTechKnife
+## SwissTechKnife module
 
-O PadTide também é um módulo do [SwissTechKnife](https://github.com/luingry/SwissTechKnife), o app que reúne pequenas ferramentas para Windows. Abra o SwissTechKnife → **Módulos** → **PadTide** → **Instalar**.
+PadTide is also a module of [SwissTechKnife](https://github.com/luingry/SwissTechKnife), the app that brings small Windows tools together. Open SwissTechKnife → **Modules** → **PadTide** → **Install**.
 
-O SwissTechKnife passa a iniciar, atualizar e encerrar o PadTide por você, e copia suas preferências da versão instalada na primeira vez. Se as duas versões estiverem abertas, o módulo espera a outra fechar.
+SwissTechKnife then starts, updates and closes PadTide for you, and copies your preferences from the installed version the first time. If both versions are open, the module waits for the other one to close.
 
-No módulo, o ícone da área de notificação é o do próprio PadTide, sem o percentual, que continua no widget.
+In the module, the icon in the notification area is PadTide's own, without the percentage, which stays on the widget.
 
-## Onde ficam seus dados
+## Where your data lives
 
-As preferências ficam em `%APPDATA%\PadTide`, ou na pasta de dados do módulo, no SwissTechKnife. O PadTide só acessa a internet para procurar e baixar atualizações.
+Preferences are in `%APPDATA%\PadTide`, or in the module's data folder inside SwissTechKnife. PadTide goes online only to look for and download updates.
 
-## Bom saber
+## Good to know
 
-**O ícone não aparece na barra de tarefas. E agora?**
-O Windows esconde ícones novos na setinha `^` ao lado do relógio. Arraste o ícone do PadTide para a barra ou ative-o em **Configurações do Windows > Personalização > Barra de tarefas > Outros ícones da bandeja do sistema**.
+**The icon is not on the taskbar. What now?**
+Windows hides new icons behind the `^` arrow next to the clock. Drag the PadTide icon to the taskbar, or turn it on in the Windows settings, under **Personalization > Taskbar > Other system tray icons**.
 
-**Como abro as configurações com o controle desligado?**
-Clique no ícone do PadTide na área de notificação.
+**How do I open the settings with the controller off?**
+Click the PadTide icon in the notification area.
 
-**O percentual parece ter mudado de repente. É normal?**
-O PadTide mostra o número que o próprio controle informa, e esse valor pode oscilar.
+**The percentage suddenly changed. Is that normal?**
+PadTide shows the number the controller itself reports, and that value can fluctuate.
 
-## Requisitos
+## Requirements
 
-- Windows 10 ou 11. O .NET Framework 4.8 já faz parte do Windows.
-- GameSir Nova 2 Lite conectado pelo **dongle 2.4G**.
+- Windows 10 or 11. .NET Framework 4.8 is already part of Windows.
+- A GameSir Nova 2 Lite connected through the **2.4G dongle**.
 
-Com o cabo, o PadTide mostra o raio de carregamento, sem o percentual. Pelo Bluetooth, ele ainda não mostra a bateria. O PadTide é um projeto independente, sem vínculo com a GameSir.
+Over the cable, PadTide shows the charging bolt, without the percentage. Over Bluetooth, it doesn't show the battery yet. PadTide is an independent project, not affiliated with GameSir.
 
-## Para desenvolvedores
+## For developers
 
 ```powershell
 ./scripts/build.ps1
 ```
 
-O projeto é em C#/WPF sobre .NET Framework 4.8.
+The project is C#/WPF on .NET Framework 4.8.
 
-- Regras de versão e de lançamento: [AGENTS.md](AGENTS.md)
-- Histórico: [CHANGELOG.md](CHANGELOG.md)
-- Problemas conhecidos e soluções: [ERRORS.md](ERRORS.md)
+- Versioning and release rules: [AGENTS.md](AGENTS.md)
+- Version history: [CHANGELOG.md](CHANGELOG.md)
+- Known problems and their fixes: [ERRORS.md](ERRORS.md)
 
-## Licença
+## License
 
 [MIT](LICENSE) © luingry
